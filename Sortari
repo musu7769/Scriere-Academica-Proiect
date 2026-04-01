@@ -1,0 +1,69 @@
+import time
+import random
+import sys
+
+sys.setrecursionlimit(2000000)
+
+print("--- Experiment Sortare Inceput ---")
+
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n-i-1):
+            if arr[j] > arr[j+1]:
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and key < arr[j]:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+
+def quick_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quick_sort(left) + middle + quick_sort(right)
+
+def masoara_timp(alg_func, data):
+    data_copy = data.copy()
+    start = time.perf_counter()
+    alg_func(data_copy)
+    stop = time.perf_counter()
+    return stop - start
+
+dimensiuni = [100, 500, 1000, 2000] 
+tipuri_date = ["random", "sorted", "reverse"]
+
+print(f"{'Algoritm':<15} | {'N':<6} | {'Tip Date':<10} | {'Timp (s)':<10}")
+print("-" * 55)
+
+
+for n in dimensiuni:
+    date_test = {
+        "random": [random.randint(0, 10000) for _ in range(n)],
+        "sorted": list(range(n)),
+        "reverse": list(range(n, 0, -1))
+    }
+    
+    for tip in tipuri_date:
+        data = date_test[tip]
+        
+        # Testam Bubble Sort (O(n^2))
+        t_bubble = masoara_timp(bubble_sort, data)
+        print(f"{'BubbleSort':<15} | {n:<6} | {tip:<10} | {t_bubble:.6f}")
+        
+        # Testam Insertion Sort (O(n^2))
+        t_insertion = masoara_timp(insertion_sort, data)
+        print(f"{'InsertionSort':<15} | {n:<6} | {tip:<10} | {t_insertion:.6f}")
+        
+        # Testam Quick Sort (O(n log n))
+        t_quick = masoara_timp(quick_sort, data)
+        print(f"{'QuickSort':<15} | {n:<6} | {tip:<10} | {t_quick:.6f}")
+    
